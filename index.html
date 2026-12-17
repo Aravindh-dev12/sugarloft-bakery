@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sugarloft bakery</title>
+<meta name="claude:search" content="An interactive bakery website for a made-up shop called Sugarloft, built from real dessert photos. As you scroll, a photographed tiramisu slice and a strawberry layer cake pull apart layer by layer with labels, then stack back together, and tilt with the pointer, like an exploded burger landing page. Below is a photo menu with an order list, in strawberry pink and espresso brown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Shrikhand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbe3e6,#221310);--ink:light-dark(#2e1610,#ffe8ea);--soft:light-dark(#7a4d42,#d7b2a9);
+--choc:#2a140e;--acc:#e3245c;--card:light-dark(#fff,#3a221c);--line:light-dark(#efbcc6,#56342b);--ghost:light-dark(#2e161026,#ffe8ea22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,light-dark(#fff3f4,#3a211b),var(--bg) 70%) fixed var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:400;line-height:1}
+h1,h2{font-family:Anton,Impact,sans-serif;text-transform:uppercase}
+h1{font-size:clamp(48px,7.5vw,104px);line-height:.95}
+h2{font-size:clamp(40px,5.5vw,76px);line-height:.95}
+h3{font-family:Shrikhand,Georgia,serif;font-size:22px}
+a{color:inherit}button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* photo theater */
+#theater{position:fixed;inset:0;z-index:1;pointer-events:none;perspective:1400px;overflow:hidden}
+.stage{position:absolute;inset:0;transform-style:preserve-3d}
+.stage img{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none}
+.shadow{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(60,20,10,.28),rgba(60,20,10,0));will-change:transform}
+nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:22px;padding:14px max(4vw,16px)}
+nav{transition:background .3s,box-shadow .3s}nav.scrolled{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 6px 20px #0001}
+.logo{font-family:Shrikhand,serif;font-size:26px;text-decoration:none;color:var(--acc)}
+.links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}.links a{text-decoration:none;font-weight:500}
+@media(max-width:700px){.links{gap:14px;font-size:14px}.links a:nth-child(4){display:none}}
+section{position:relative}
+.ghost{position:absolute;inset:0;display:grid;place-items:center;z-index:0;font-family:Anton,Impact,sans-serif;font-size:clamp(90px,21vw,330px);line-height:.85;color:transparent;-webkit-text-stroke:2px var(--ghost);text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none;text-transform:uppercase}
+.copy{position:relative;z-index:2}
+#hero{height:100vh;min-height:620px}
+#hero .copy{position:absolute;left:max(4vw,16px);bottom:clamp(40px,10vh,110px);max-width:min(520px,42vw)}
+#hero p{font-size:18px;color:var(--soft);max-width:34ch;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;text-decoration:none}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.price{position:absolute;right:max(4vw,16px);bottom:clamp(40px,10vh,110px);z-index:2;text-align:right}
+.price b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(44px,5vw,72px);line-height:1}
+.price span{color:var(--soft);font-size:15px}
+.hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:14px;color:var(--soft);z-index:2}
+@media(max-width:760px){#hero .copy{max-width:none;right:16px;top:84px;bottom:auto}#hero p{margin:12px 0 16px}.price{bottom:40px;right:auto;left:16px;text-align:left}.price b{font-size:36px}.hint{text-align:right;padding-right:16px}}
+.stack{height:420vh}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.sh{position:absolute;left:max(4vw,16px);top:88px;z-index:2;max-width:min(360px,40vw)}
+.sh p{color:var(--soft);margin:12px 0 0}
+.meter{position:absolute;right:max(4vw,16px);top:96px;z-index:2;text-align:right;font-weight:700}
+.meter i{display:block;width:140px;height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i u{display:block;height:100%;width:0;background:var(--acc)}
+@media(max-width:760px){.sh{max-width:none;right:16px}.sh p{display:none}.meter{top:auto;bottom:28px;left:16px;right:auto;text-align:left}}
+#labels{position:fixed;inset:0;z-index:3;pointer-events:none}
+.lab{position:absolute;top:0;left:0;width:min(230px,26vw);opacity:0;will-change:transform,opacity}
+.lab strong{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(20px,2.2vw,28px);text-transform:uppercase;line-height:1.05}
+.lab span{display:block;font-size:14px;color:var(--soft);line-height:1.35;margin-top:4px}
+.lab::after{content:"";position:absolute;top:14px;width:var(--w,40px);height:2px;background:var(--ink)}
+.lab.l{text-align:right}.lab.l::after{left:calc(100% + 8px)}
+.lab.r::after{right:calc(100% + 8px)}
+@media(max-width:760px){.lab{width:92px}.lab span{display:none}.lab strong{font-size:15px}.lab::after{display:none}}
+.solid{position:relative;z-index:4;background:var(--bg)}
+.band{padding:clamp(48px,7vw,110px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.dark{background:var(--choc);color:#ffe8ea}.dark .soft{color:#d7b2a9}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.head p{max-width:44ch;margin:0}
+.head h2 em{font-style:normal;color:#ffb3c4}
+.strip{background:var(--acc);color:#fff;overflow:hidden;white-space:nowrap;font-family:Anton,Impact,sans-serif;font-size:30px;text-transform:uppercase;padding:12px 0}
+.strip div{display:inline-block;animation:slide 26s linear infinite}.strip span{margin:0 22px}.strip i{font-style:normal;color:var(--choc)}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.strip div{animation:none}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-10px 0 28px}
+.chips button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid #5a3328;background:transparent;color:#ffe8ea;font-weight:700;transition:background .25s,border-color .25s,transform .2s}
+.chips button:hover{transform:translateY(-2px)}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px;perspective:1000px}
+.card{position:relative;background:#3a2019;border-radius:26px;padding:12px 12px 18px;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .4s}
+.card.pre{opacity:0;transform:translateY(60px) rotateX(18deg) scale(.94)}
+.card.in{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s,box-shadow .35s;transition-delay:var(--d,0s)}
+.card.out{opacity:0;transform:scale(.85);pointer-events:none}
+.card:hover{box-shadow:0 30px 60px #0007}
+.card .ph{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#5a3328;transform:translateZ(30px)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.card:hover .ph img{transform:scale(1.12) rotate(-1.5deg)}
+.card .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .3s}
+.card:hover .glare{opacity:1}
+.card .tag{position:absolute;right:12px;top:12px;padding:6px 12px;border-radius:99px;background:#fff;color:var(--choc);font-weight:700;font-size:15px;transform:translateZ(60px) scale(.9);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.card:hover .tag{transform:translateZ(60px) scale(1.08) rotate(-4deg)}
+.card h3{margin:14px 6px 4px;transform:translateZ(20px)}
+.card p{margin:0 6px;font-size:15px;color:#d7b2a9;transform:translateZ(10px)}
+.card small{display:block;margin:10px 6px 0;color:#ffb3c4;font-size:14px;font-weight:500}
+.note{font-size:14px;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.card.pre{opacity:1;transform:none}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:22px;margin-top:30px}
+.steps div{border-top:4px solid var(--ink);padding-top:14px}
+.steps b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;display:block;color:var(--acc)}
+.steps p{margin:6px 0 0;color:var(--soft)}
+.visit{background:var(--acc);color:#fff}
+.visit .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+.visit dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0;font-size:17px}
+.visit dt{font-weight:700}.visit dd{margin:0}
+@media(max-width:760px){.visit .wrap{grid-template-columns:1fr}}
+footer{background:var(--choc);color:#d7b2a9;font-size:14px}
+footer .wrap{display:grid;gap:10px}
+footer a{color:#ffd1dc}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="theater" aria-hidden="true"><div class="stage" id="st0"></div><div class="stage" id="st1"></div></div>
+<div id="labels" aria-hidden="true"></div>
+
+<nav>
+  <a class="logo" href="#hero">Sugarloft</a>
+  <div class="links"><a href="#tira">Tiramisu</a><a href="#cake">Layer cake</a><a href="#menu">Menu</a><a href="#visit">Visit</a></div>
+</nav>
+
+<section id="hero">
+  <div class="ghost">Tiramisu</div>
+  <div class="copy">
+    <h1>Built layer<br>by layer.</h1>
+    <p>Espresso-soaked sponge, whipped mascarpone and a thick blanket of cocoa. Made by hand every morning.</p>
+    <div class="cta"><a class="btn fill" href="#menu">See the menu</a><a class="btn" href="#visit">Visit us</a></div>
+  </div>
+  <div class="price"><b>$5.75</b><span>Classic tiramisu · a slice</span></div>
+  <div class="hint">Scroll to unstack ↓</div>
+</section>
+
+<section id="tira" class="stack">
+  <div class="stick">
+    <div class="ghost">Tiramisu</div>
+    <div class="sh copy"><h2>Five layers<br>of tiramisu</h2><p>Keep scrolling to pull it apart. Move your pointer to tilt it.</p></div>
+    <div class="meter copy"><span id="m0">Stacked</span><i><u id="u0"></u></i></div>
+  </div>
+</section>
+
+<section id="cake" class="stack">
+  <div class="stick">
+    <div class="ghost">Shortcake</div>
+    <div class="sh copy"><h2>Strawberry<br>shortcake</h2><p>Three vanilla sponges, fresh cream and sliced strawberries.</p></div>
+    <div class="meter copy"><span id="m1">Stacked</span><i><u id="u1"></u></i></div>
+  </div>
+</section>
+
+<div class="solid">
+<div class="strip" aria-hidden="true"><div><span>Tiramisu</span><i>✦</i><span>Shortcake</span><i>✦</i><span>Gelato</span><i>✦</i><span>Cupcakes</span><i>✦</i><span>Macarons</span><i>✦</i><span>Tiramisu</span><i>✦</i><span>Shortcake</span><i>✦</i><span>Gelato</span><i>✦</i><span>Cupcakes</span><i>✦</i><span>Macarons</span><i>✦</i></div></div>
+<section class="band dark" id="menu">
+  <div class="wrap">
+    <div class="head"><h2>Pick your<br><em>treat</em></h2><p class="soft">Fresh from the counter this morning.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter the menu"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="cake">Cakes</button><button aria-pressed="false" data-f="frozen">Frozen</button><button aria-pressed="false" data-f="bite">Little bites</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="note soft">Shop name, prices and opening hours are sample content.</p>
+  </div>
+</section>
+
+<section class="band" id="craft">
+  <div class="wrap">
+    <h2>How we bake</h2>
+    <div class="steps">
+      <div><b>4 am</b><p>Sponges go in the oven while the street is still asleep.</p></div>
+      <div><b>7 am</b><p>Mascarpone is whipped, espresso is pulled and every layer is built by hand.</p></div>
+      <div><b>9 am</b><p>Gelato is churned in small batches so every scoop stays silky.</p></div>
+      <div><b>Close</b><p>Anything left goes to the neighbourhood shelter. Nothing sits overnight.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band visit" id="visit">
+  <div class="wrap">
+    <div><h2>Come say hello</h2><p style="max-width:40ch;font-size:18px">Grab a slice at the counter, or send us your order and we'll box it up.</p></div>
+    <dl><dt>Mon–Fri</dt><dd>7:30 am – 7 pm</dd><dt>Sat–Sun</dt><dd>8 am – 9 pm</dd><dt>Phone</dt><dd>(555) 014-2290</dd><dt>Address</dt><dd>12 Baker's Row</dd></dl>
+  </div>
+</section>
+<footer class="band"><div class="wrap">
+  <span>Sugarloft bakery</span>
+  <span>Photos from Unsplash:
+    <a href="https://unsplash.com/photos/a-person-holding-a-piece-of-cake-on-a-plate-lGIXXpeERSM">tiramisu</a>,
+    <a href="https://unsplash.com/photos/white-and-red-strawberry-cake-fENvSZUzbzU">strawberry shortcake</a>,
+    <a href="https://unsplash.com/photos/hand-holding-a-two-scoop-gelato-cone-with-whipped-cream-xewRy41D0TM">gelato</a>,
+    <a href="https://unsplash.com/photos/a-cupcake-with-white-frosting-and-raspberries-on-top-n0vcg6QmAI0">cupcake</a>,
+    <a href="https://unsplash.com/photos/macarons-on-table-WbZesfqwR-A">macarons</a>.
+    Layers cut from the original photos.</span>
+</div></footer>
+</div>
+
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const money=n=>'$'+n.toFixed(2);
+const ITEMS=[
+ {id:'tira',cat:'cake',img:'img/m_tira.webp',name:'Classic tiramisu',price:5.75,unit:'a slice',desc:'Espresso-soaked sponge, whipped mascarpone, cocoa and cream rosettes.'},
+ {id:'cake',cat:'cake',img:'img/m_cake.webp',name:'Strawberry shortcake',price:6.5,unit:'a slice',desc:'Three vanilla sponges, fresh cream and sliced strawberries.'},
+ {id:'cone',cat:'frozen',img:'img/m_cone.webp',name:'Gelato cone',price:5.25,unit:'two scoops',desc:'Strawberry sorbet and dark chocolate, topped with whipped cream.'},
+ {id:'cup',cat:'bite',img:'img/m_cup.webp',name:'Raspberry cupcake',price:3.5,unit:'each',desc:'Brown-butter cake under a swirl of cream cheese frosting.'},
+ {id:'mac',cat:'bite',img:'img/m_mac.webp',name:'Macaron trio',price:4.25,unit:'for three',desc:'Rose, cassis and pistachio shells with ganache centres.'}
+];
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('grid').innerHTML=ITEMS.map((it,i)=>`<article class="card${rm?'':' pre'}" data-cat="${it.cat}" style="--d:${i*.09}s"><div class="ph"><img src="${it.img}" alt="${it.name}" loading="lazy"><span class="tag">${money(it.price)}</span></div>
+ <h3>${it.name}</h3><p>${it.desc}</p><small>${it.unit}</small><div class="glare"></div></article>`).join('');
+const cards=[...document.querySelectorAll('.card')];
+// staggered entrance when the menu scrolls into view
+if(!rm&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.classList.add('in');t.classList.remove('pre');setTimeout(()=>t.classList.remove('in'),1400);io.unobserve(t)}}),{threshold:.15});cards.forEach(c=>io.observe(c))}
+else cards.forEach(c=>c.classList.remove('pre'));
+// 3D tilt + glare following the pointer
+cards.forEach(c=>{
+ c.addEventListener('pointermove',e=>{if(rm||e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.transition='transform .1s,box-shadow .35s';c.style.transform=`rotateY(${(x-.5)*16}deg) rotateX(${(.5-y)*16}deg) translateY(-8px)`;c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
+ c.addEventListener('pointerleave',()=>{c.style.transition='';c.style.transform=''});
+});
+// filter chips with a FLIP shuffle
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+ $('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const first=new Map(cards.map(c=>[c,c.getBoundingClientRect()]));
+ cards.forEach(c=>{const show=f==='all'||c.dataset.cat===f;c.style.display=show?'':'none'});
+ cards.forEach(c=>{if(c.style.display==='none')return;const a=first.get(c),z=c.getBoundingClientRect();
+  if(rm)return;const wasHidden=!a.width;
+  c.animate(wasHidden?[{opacity:0,transform:'scale(.8) rotate(-3deg)'},{opacity:1,transform:'none'}]:[{transform:`translate(${a.left-z.left}px,${a.top-z.top}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})});
+});
+
+/* ---------- photo layer stacks ---------- */
+// x, y, w, h of each cut-out layer inside its 1600×1430 source photo, top to bottom
+const STACKS=[
+ {el:$('st0'),pre:'img/tira_',gap:170,L:[[299,144,1047,682],[252,719,1117,258],[238,900,1109,176],[266,1017,1064,206],[275,1168,1037,107]],
+  names:[['Cocoa & cream','Dutch cocoa, piped cream, one coffee bean'],['Mascarpone','Whipped with egg yolks and sugar'],['Espresso sponge','Soaked in a double shot'],['Mascarpone','A second, thicker layer'],['Cocoa base','Dark sponge to hold it all']]},
+ {el:$('st1'),pre:'img/cake_',gap:150,L:[[270,180,1191,615],[282,476,1186,476],[302,621,1152,353],[302,695,1166,431],[338,806,1133,336],[345,883,1118,355]],
+  names:[['Berry & cream top','Strawberry, coconut, piped cream'],['Vanilla sponge','Light chiffon, baked at dawn'],['Cream & berries','Fresh cream, sliced strawberries'],['Second sponge','Brushed with vanilla syrup'],['Cream & berries','More cream, more fruit'],['Base sponge','The sturdy bottom layer']]}
+];
+const labWrap=$('labels');
+STACKS.forEach((S,si)=>{
+ const xs=S.L.map(l=>l[0]),ys=S.L.map(l=>l[1]);
+ S.x0=Math.min(...xs);S.y0=Math.min(...ys);S.x1=Math.max(...S.L.map(l=>l[0]+l[2]));S.y1=Math.max(...S.L.map(l=>l[1]+l[3]));
+ S.bw=S.x1-S.x0;S.bh=S.y1-S.y0;S.n=S.L.length;S.e=0;
+ S.sh=document.createElement('div');S.sh.className='shadow';S.el.appendChild(S.sh);
+ S.imgs=S.L.map((l,i)=>{const im=new Image();im.src=S.pre+i+'.webp';im.alt='';im.decoding='async';im.style.zIndex=S.n-i;S.el.appendChild(im);return im});
+ S.labs=S.names.map(([a,b])=>{const d=document.createElement('div');d.className='lab';d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=a;d.lastChild.textContent=b;labWrap.appendChild(d);return d});
+});
+
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ss=x=>{x=clamp(x);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+let W0=innerWidth,H0=innerHeight;addEventListener('resize',()=>{W0=innerWidth;H0=innerHeight});
+let px=0,py=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=e.clientX/W0-.5;ty=e.clientY/H0-.5}});
+function prog(id){const r=$(id).getBoundingClientRect();return clamp(-r.top/(r.height-H0))}
+const sm={e0:0,e1:0,sw:0,hx:0};let first=true;const t0=performance.now();
+function frame(now){
+ const t=(now-t0)/1000,narrow=W0<760;
+ const hOut=clamp(-$('hero').getBoundingClientRect().top/H0);
+ const p0=prog('tira'),p1=prog('cake');
+ const e0=ss((p0-.06)/.36)*(1-ss((p0-.8)/.17));
+ const e1=ss((p1-.06)/.36)*(1-ss((p1-.8)/.17));
+ const sw=clamp(1-$('cake').getBoundingClientRect().top/H0);
+ const k=(reduce||first)?1:.14;first=false;
+ sm.e0+=(e0-sm.e0)*k;sm.e1+=(e1-sm.e1)*k;sm.sw+=(sw-sm.sw)*k;sm.hx+=(hOut-sm.hx)*k;
+ px+=(tx-px)*.08;py+=(ty-py)*.08;
+ STACKS[0].e=sm.e0;STACKS[1].e=sm.e1;
+ const vis=[1-ss(sm.sw*2),ss(sm.sw*2-1)];
+ STACKS.forEach((S,si)=>{
+  const v=vis[si];S.el.style.visibility=v>.01?'visible':'hidden';
+  const e=S.e,spread=S.gap*(S.n-1)*e;
+  // fit: hero (big, right side) → section (centred, room for spread and labels)
+  const sHero=Math.min(W0*(narrow?.8:.46)/S.bw,H0*(narrow?.4:.62)/S.bh);
+  const sSec=Math.min(H0*(narrow?.7:.78)/(S.bh+spread),W0*(narrow?.56:(.62-.18*e))/S.bw);
+  const hx=si===0?sm.hx:1;
+  let s=lerp(sHero,sSec,hx)*(.6+.4*v);
+  const cx=lerp(narrow?W0*.5:W0*.64,W0*.5,hx);
+  const cy=lerp(narrow?H0*.64:H0*.5,H0*(narrow?.52:.55),hx)+(reduce?0:Math.sin(t*1.3)*4);
+  const tilt=reduce?'':`rotateX(${(-py*10).toFixed(2)}deg) rotateY(${(px*14).toFixed(2)}deg)`;
+  S.el.style.transform=`translate3d(${cx}px,${cy}px,0) ${tilt} translate3d(${-cx}px,${-cy}px,0)`;
+  S.el.style.opacity=v;S.el.style.transformOrigin=`${cx}px ${cy}px`;
+  const mx=S.x0+S.bw/2,my=S.y0+S.bh/2;
+  let bottom=0;
+  S.L.forEach((l,i)=>{
+   const off=-((S.n-1)/2-i)*S.gap*e;
+   const x=cx+(l[0]-mx)*s,y=cy+(l[1]-my+off)*s,rot=e*Math.sin(i*2.1)*3,z=((S.n-1)/2-i)*40*e;
+   S.imgs[i].style.width=(l[2]*s)+'px';
+   S.imgs[i].style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+   bottom=Math.max(bottom,y+l[3]*s);
+   // labels
+   const lab=S.labs[i];const show=si===(vis[1]>vis[0]?1:0)&&hx>.5?clamp((e-.5)/.3):0;
+   if(show<=0){lab.style.opacity=0}else{
+    const left=i%2===1,lw=lab.offsetWidth,g=narrow?6:40;
+    const midY=y+l[3]*s*.5+(i===0?l[3]*s*.2:0);
+    const bx=left?x-g-lw:x+l[2]*s+g;
+    lab.className='lab '+(left?'l':'r');lab.style.setProperty('--w',(g-12)+'px');
+    lab.style.transform=`translate(${Math.round(clamp(bx,8,W0-lw-8))}px,${Math.round(midY-16)}px)`;lab.style.opacity=show*v;
+   }
+  });
+  const shw=S.bw*s*1.05;S.sh.style.width=shw+'px';S.sh.style.height=shw*.16+'px';
+  S.sh.style.transform=`translate3d(${cx-shw/2}px,${bottom-shw*.08+e*30}px,-60px)`;S.sh.style.opacity=1-e*.5;
+ });
+ document.querySelectorAll('.sh').forEach((h,i)=>h.style.opacity=1-clamp((STACKS[i].e-.25)/.3));
+ $('u0').style.width=(sm.e0*100)+'%';$('u1').style.width=(sm.e1*100)+'%';
+ $('m0').textContent=sm.e0>.9?'Unstacked':sm.e0>.1?'Pulling apart':'Stacked';$('m1').textContent=sm.e1>.9?'Unstacked':sm.e1>.1?'Pulling apart':'Stacked';
+ $('theater').style.visibility=document.querySelector('.solid').getBoundingClientRect().top<=0?'hidden':'visible';
+ if(!window.__stop)requestAnimationFrame(frame);
+const nv=document.querySelector('nav');const ns=()=>nv.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',ns,{passive:true});ns();
+}
+requestAnimationFrame(frame);
+const nv=document.querySelector('nav');const ns=()=>nv.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',ns,{passive:true});ns();
+}
+</script>
+</body>
+</html>
